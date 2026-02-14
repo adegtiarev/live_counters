@@ -86,9 +86,81 @@ class MyBarChartPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // ТУТ БУДЕТ НАША МАГИЯ ОТРИСОВКИ
+    const monthLabels = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];    if (data.isEmpty) return;
+
+    // 1. Настройки отрисовки
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+
+    const double bottomPadding = 20.0; // Место для подписей (Янв, Фев...)
+    const double topPadding = 20.0;    // Место для цифр над столбцами
+    final double chartHeight = size.height - bottomPadding - topPadding;
+
+    final maxData = data.reduce((a, b) => a > b ? a : b);
+    final double scaleY = maxData > 0 ? chartHeight / maxData : 0;
+    final double barWidth = size.width / data.length;
+    final double spacing = barWidth * 0.2;
+
+    for (int i = 0; i < data.length; i++) {
+      final double barHeight = data[i] * scaleY;
+
+      // --- Рисуем столбец ---
+      final rect = Rect.fromLTRB(
+        i * barWidth + (spacing / 2),
+        size.height - bottomPadding - barHeight,
+        (i + 1) * barWidth - (spacing / 2),
+        size.height - bottomPadding,
+      );
+
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(rect, const Radius.circular(4)),
+        paint,
+      );
+
+      // --- Рисуем цифру (сверху) ---
+      if (data[i] > 0) {
+        _drawText(
+          canvas,
+          data[i].toInt().toString(),
+          Offset(i * barWidth + barWidth / 2, size.height - bottomPadding - barHeight - 15),
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+        );
+      }
+
+      // --- Рисуем подпись месяца (снизу) ---
+      if (data.length == 12) { // Только если это годовой период
+        _drawText(
+          canvas,
+          monthLabels[i],
+          Offset(i * barWidth + barWidth / 2, size.height - 5),
+          fontSize: 10,
+        );
+      }
+    }
   }
 
+// Вспомогательный метод для центрирования текста
+  void _drawText(Canvas canvas, String text, Offset center, {double fontSize = 10, FontWeight fontWeight = FontWeight.normal}) {
+    final textPainter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: TextStyle(color: Colors.grey, fontSize: fontSize, fontWeight: fontWeight),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+
+    // Сдвигаем текст так, чтобы точка center была ровно посередине надписи
+    textPainter.paint(
+      canvas,
+      Offset(center.dx - textPainter.width / 2, center.dy - textPainter.height),
+    );
+  }
+
+
   @override
-  bool shouldRepaint(covariant MyBarChartPainter oldDelegate) => oldDelegate.data != data;
+  bool shouldRepaint(covariant MyBarChartPainter oldDelegate) {
+    return oldDelegate.data != data || oldDelegate.color != color;
+  }
 }
