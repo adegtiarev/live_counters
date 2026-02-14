@@ -129,13 +129,26 @@ class MyBarChartPainter extends CustomPainter {
         );
       }
 
-      // --- Рисуем подпись месяца (снизу) ---
-      if (data.length == 12) { // Только если это годовой период
+// --- Рисуем подпись (снизу) ---
+      String label = '';
+      if (data.length == 12) {
+        label = monthLabels[i];
+      } else if (data.length == 7) {
+        const weekLabels = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+        label = weekLabels[i];
+      } else if (data.length == 24) {
+        // Для дня рисуем только каждый 4-й час, чтобы не частить
+        if (i % 4 == 0) label = '$i:00';
+      } else if (data.length > 27) {
+        // Для месяца рисуем числа 1, 10, 20...
+        if (i == 0 || (i + 1) % 10 == 0) label = '${i + 1}';
+      }
+
+      if (label.isNotEmpty) {
         _drawText(
           canvas,
-          monthLabels[i],
+          label,
           Offset(i * barWidth + barWidth / 2, size.height - 5),
-          fontSize: 10,
         );
       }
     }
