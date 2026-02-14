@@ -70,7 +70,7 @@ final class ChartDataProvider extends $FunctionalProvider<
   }
 }
 
-String _$chartDataHash() => r'1d14817147126cd1c441f03a6fc18209ca8cb8a0';
+String _$chartDataHash() => r'a5bfc830f262705b2d162ed17b14ed92f7f7e702';
 
 final class ChartDataFamily extends $Family
     with

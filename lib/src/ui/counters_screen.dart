@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:live_counters/src/providers/counters_provider.dart';
 import 'package:live_counters/src/providers/repository_provider.dart';
 import 'package:live_counters/src/ui/widgets/counter_card.dart';
+import '../../l10n/app_localizations.dart';
 
 class CountersScreen extends ConsumerWidget {
   // Заменили StatelessWidget на ConsumerWidget
@@ -13,13 +14,14 @@ class CountersScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Слушаем поток данных
     final countersAsync = ref.watch(countersStreamProvider);
+    final l10n = AppLocalizations.of(context)!;
 
     // Определяем ориентацию для сетки
     final orientation = MediaQuery.of(context).orientation;
     final crossAxisCount = (orientation == Orientation.portrait) ? 2 : 4;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Live Counters')),
+      appBar: AppBar(title: Text(l10n.appTitle)),
       // Riverpod дает удобный метод .when для обработки состояний стрима
       body: countersAsync.when(
         data: (counters) => GridView.builder(
@@ -59,7 +61,7 @@ class CountersScreen extends ConsumerWidget {
           },
         ),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, stack) => Center(child: Text('Ошибка: $err')),
+        error: (err, stack) => Center(child: Text(l10n.error(err.toString()))),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showAddCounterDialog(context, ref),
@@ -70,20 +72,21 @@ class CountersScreen extends ConsumerWidget {
 
   void _showAddCounterDialog(BuildContext context, WidgetRef ref) {
     final controller = TextEditingController();
+    final l10n = AppLocalizations.of(context)!;
 
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Новый счетчик'),
+        title: Text(l10n.newCounter),
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(hintText: 'Название (например, "Кофе")'),
+          decoration: InputDecoration(hintText: l10n.counterNameHint),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Отмена'),
+            child: Text(l10n.cancel),
           ),
           ElevatedButton(
             onPressed: () {
@@ -101,7 +104,7 @@ class CountersScreen extends ConsumerWidget {
                 Navigator.pop(context);
               }
             },
-            child: const Text('Создать'),
+            child: Text(l10n.create),
           ),
         ],
       ),

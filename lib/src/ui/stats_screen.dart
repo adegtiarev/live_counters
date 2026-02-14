@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import '../../l10n/app_localizations.dart';
 import '../providers/stats_provider.dart';
 
 enum StatPeriod { day, week, month, year }
@@ -20,6 +20,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(title: Text(widget.title)),
       body: Column(
@@ -27,11 +28,11 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
           const SizedBox(height: 16),
           // Переключатель фильтров
           SegmentedButton<StatPeriod>(
-            segments: const [
-              ButtonSegment(value: StatPeriod.day, label: Text('День')),
-              ButtonSegment(value: StatPeriod.week, label: Text('Нед.')),
-              ButtonSegment(value: StatPeriod.month, label: Text('Мес.')),
-              ButtonSegment(value: StatPeriod.year, label: Text('Год')),
+            segments: [
+              ButtonSegment(value: StatPeriod.day, label: Text(l10n.day)),
+              ButtonSegment(value: StatPeriod.week, label: Text(l10n.week)),
+              ButtonSegment(value: StatPeriod.month, label: Text(l10n.month)),
+              ButtonSegment(value: StatPeriod.year, label: Text(l10n.year)),
             ],
             selected: {selectedPeriod},
             onSelectionChanged: (newSelection) {
@@ -64,14 +65,29 @@ class MyChartWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final dataAsync = ref.watch(chartDataProvider(counterId, period));
+    final l10n = AppLocalizations.of(context)!;
+
+    final monthLabels = [
+      l10n.jan, l10n.feb, l10n.mar, l10n.apr, l10n.may, l10n.jun,
+      l10n.jul, l10n.aug, l10n.sep, l10n.oct, l10n.nov, l10n.dec
+    ];
+
+    final weekLabels = [
+      l10n.mon, l10n.tue, l10n.wed, l10n.thu, l10n.fri, l10n.sat, l10n.sun
+    ];
 
     return dataAsync.when(
       data: (data) => CustomPaint(
         size: Size.infinite, // Занять всё доступное место
-        painter: MyBarChartPainter(data: data, color: Theme.of(context).colorScheme.primary),
+        painter: MyBarChartPainter(
+            data: data,
+            color: Theme.of(context).colorScheme.primary,
+            monthLabels: monthLabels,
+            weekLabels: weekLabels,
+        ),
       ),
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('Ошибка: $e')),
+      error: (e, _) => Center(child: Text(l10n.error(e.toString()))),
     );
   }
 }
@@ -80,12 +96,19 @@ class MyChartWidget extends ConsumerWidget {
 class MyBarChartPainter extends CustomPainter {
   final List<double> data;
   final Color color;
+  final List<String> monthLabels;
+  final List<String> weekLabels;
 
-  MyBarChartPainter({required this.data, required this.color});
+  MyBarChartPainter({
+    required this.data,
+    required this.color,
+    required this.monthLabels,
+    required this.weekLabels,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
-    const monthLabels = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];    if (data.isEmpty) return;
+    if (data.isEmpty) return;
 
     // 1. Настройки отрисовки
     final paint = Paint()
@@ -133,7 +156,6 @@ class MyBarChartPainter extends CustomPainter {
       if (data.length == 12) {
         label = monthLabels[i];
       } else if (data.length == 7) {
-        const weekLabels = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
         label = weekLabels[i];
       } else if (data.length == 24) {
         // Для дня рисуем только каждый 4-й час, чтобы не частить
@@ -173,6 +195,9 @@ class MyBarChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant MyBarChartPainter oldDelegate) {
-    return oldDelegate.data != data || oldDelegate.color != color;
+    return oldDelegate.data != data ||
+           oldDelegate.color != color ||
+           oldDelegate.monthLabels != monthLabels ||
+           oldDelegate.weekLabels != weekLabels;
   }
 }
