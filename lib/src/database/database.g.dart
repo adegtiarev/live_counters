@@ -292,8 +292,8 @@ class $CounterEventsTable extends CounterEvents
       'counter_id', aliasedName, false,
       type: DriftSqlType.string,
       requiredDuringInsert: true,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('REFERENCES live_counters (id)'));
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES live_counters (id) ON DELETE CASCADE'));
   static const VerificationMeta _timestampMeta =
       const VerificationMeta('timestamp');
   @override
@@ -517,6 +517,18 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities =>
       [liveCounters, counterEvents];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules(
+        [
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('live_counters',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('counter_events', kind: UpdateKind.delete),
+            ],
+          ),
+        ],
+      );
 }
 
 typedef $$LiveCountersTableCreateCompanionBuilder = LiveCountersCompanion

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../database/database.dart';
 import '../../providers/repository_provider.dart';
+import '../stats_screen.dart';
 
 class CounterCard extends ConsumerWidget {
   final LiveCounter counter;
@@ -26,6 +27,14 @@ class CounterCard extends ConsumerWidget {
           ref.read(counterRepositoryProvider).incrementCounter(counter.id);
           // Добавим легкую вибрацию для отклика (Haptic Feedback)
           Feedback.forLongPress(context);
+        },
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => StatsScreen(counterId: counter.id, title: counter.title),
+            ),
+          );
         },
         child: Padding(
           padding: const EdgeInsets.all(16.0),

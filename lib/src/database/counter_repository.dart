@@ -58,6 +58,13 @@ class CounterRepository {
     // Пока просто удалим сам счетчик.
     await (db.delete(db.liveCounters)..where((t) => t.id.equals(id))).go();
   }
+
+  Future<List<CounterEvent>> getEventsForCounter(String counterId) async {
+    return await (db.select(db.counterEvents)
+      ..where((t) => t.counterId.equals(counterId))
+      ..orderBy([(t) => OrderingTerm.desc(t.timestamp)]))
+        .get();
+  }
 }
 
 
