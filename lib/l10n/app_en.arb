@@ -1,0 +1,13 @@
+{
+  "appTitle": "Live Counters",
+  "newCounter": "New Counter",
+  "counterNameHint": "Name (e.g. 'Coffee')",
+  "cancel": "Cancel",
+  "create": "Create",
+  "delete": "Delete",
+  "stats": "Statistics",
+  "day": "Day",
+  "week": "Week",
+  "month": "Month",
+  "year": "Year"
+}

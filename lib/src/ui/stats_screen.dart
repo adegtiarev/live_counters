@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/src/widgets/framework.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/stats_provider.dart';
@@ -129,7 +128,7 @@ class MyBarChartPainter extends CustomPainter {
         );
       }
 
-// --- Рисуем подпись (снизу) ---
+      // --- Рисуем подпись (снизу) ---
       String label = '';
       if (data.length == 12) {
         label = monthLabels[i];
@@ -154,7 +153,7 @@ class MyBarChartPainter extends CustomPainter {
     }
   }
 
-// Вспомогательный метод для центрирования текста
+  // Вспомогательный метод для центрирования текста
   void _drawText(Canvas canvas, String text, Offset center, {double fontSize = 10, FontWeight fontWeight = FontWeight.normal}) {
     final textPainter = TextPainter(
       text: TextSpan(
