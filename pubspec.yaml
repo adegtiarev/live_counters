@@ -1,5 +1,5 @@
 name: live_counters
-description: "A new Flutter project."
+description: "A reactive multi-platform counter app with real-time statistics and local persistence."
 publish_to: 'none'
 
 version: 1.0.0+1
