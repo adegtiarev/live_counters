@@ -16,7 +16,7 @@ class StatsScreen extends ConsumerStatefulWidget { // Сделаем Stateful, �
 }
 
 class _StatsScreenState extends ConsumerState<StatsScreen> {
-  StatPeriod selectedPeriod = StatPeriod.month;
+  StatPeriod selectedPeriod = StatPeriod.day;
 
   @override
   Widget build(BuildContext context) {
